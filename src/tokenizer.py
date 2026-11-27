@@ -55,6 +55,7 @@ def split_camel_case(word: str) -> List[str]:
 
     return parts
 
+
 def split_identifier(word: str) -> List[str]:
     """Split an identifier at underscores and camelCase boundaries.
 
@@ -71,6 +72,7 @@ def split_identifier(word: str) -> List[str]:
             parts.append(part.lower())
 
     return parts
+
 
 def normalize_plural(word: str) -> str:
     """Turn a simple English plural into its singular.
@@ -113,6 +115,7 @@ def tokenize(text: str) -> List[str]:
                 tokens.append(normalize_plural(candidate))
 
     return tokens
+
 
 def document_tokens(file_path: str, text: str) -> List[str]:
     """Return the tokens indexed for a chunk: its text plus its file path.

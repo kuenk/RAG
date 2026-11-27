@@ -131,9 +131,11 @@ class IndexManifest(BaseModel):
         num_chunks: Number of chunks in the index.
         bm25_k1: BM25 term-frequency saturation parameter.
         bm25_b: BM25 length-normalisation parameter.
+        chunk_overlap: Overlap between consecutive chunks used for the build.
     """
     index_version: str
     max_chunk_size: int = Field(gt=0, le=MAX_SOURCE_LENGTH)
-    num_chunks: int = Field(gt=0)
+    chunk_overlap: int = Field(default=0, ge=0)
+    num_chunks: int = Field(ge=0)
     bm25_k1: float = Field(gt=0)
     bm25_b: float = Field(ge=0, le=1)

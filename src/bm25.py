@@ -48,14 +48,15 @@ class BM25Index:
         self.b = b
         self.num_documents = term_frequencies.shape[0]
         self.document_lengths = np.asarray(term_frequencies.sum(axis=1),
-                                dtype=np.float64).ravel()
+                                           dtype=np.float64).ravel()
         if self.num_documents > 0:
             self.average_length = float(self.document_lengths.mean())
         else:
             self.average_length = 0.0
         document_frequencies = term_frequencies.getnnz(axis=0)
-        self.idf = np.log(1.0 + (self.num_documents - document_frequencies + 0.5)
-                            /(document_frequencies + 0.5))
+        self.idf = np.log(
+            1.0 + (self.num_documents - document_frequencies + 0.5)
+            / (document_frequencies + 0.5))
 
     @classmethod
     def build(cls, documents: List[List[str]], k1: float = DEFAULT_K1,
@@ -84,8 +85,8 @@ class BM25Index:
                 counts.append(count)
 
         matrix = sparse.csc_matrix((counts, (rows, columns)),
-                                shape=(len(documents), len(vocab)),
-                                dtype=np.float64)
+                                   shape=(len(documents), len(vocab)),
+                                   dtype=np.float64)
 
         return cls(vocab, matrix, k1, b)
 
@@ -116,7 +117,6 @@ class BM25Index:
             scores[rows] += self.idf[j] * tf * (self.k1 + 1) / denominator
         return scores
 
-
     def top_k(self, query_tokens: List[str],
               k: int) -> List[Tuple[int, float]]:
         """Return the k best documents for a query.
@@ -130,7 +130,7 @@ class BM25Index:
             in document order; documents scoring 0 are left out, so the
             list can be shorter than k, and it is empty when k <= 0.
         """
-        
+
         result = []
         if k <= 0:
             return result

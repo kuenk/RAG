@@ -8,6 +8,7 @@
 import ast
 from typing import List, Tuple
 from src.models import Chunk, ChunkKind
+from bisect import bisect_left
 Span = Tuple[int, int]
 
 
@@ -223,7 +224,7 @@ def text_cuts(text: str) -> List[int]:
 
 
 def chunk_file(file_path: str, text: str, kind: ChunkKind,
-               max_size: int) -> List[Chunk]:
+               max_size: int, overlap: int = 0) -> List[Chunk]:
     """Split one file into chunks with the strategy matching its kind.
 
     Python files that cannot be parsed fall back to the generic strategy.
@@ -250,6 +251,7 @@ def chunk_file(file_path: str, text: str, kind: ChunkKind,
 
     merged = split_oversized(text, cuts, max_size)
     spans = merge_pieces(merged, max_size)
+    spans = add_overlap(text, spans, overlap, max_size)
 
     chunks = []
     for start, end in spans:
@@ -260,3 +262,35 @@ def chunk_file(file_path: str, text: str, kind: ChunkKind,
                             text=text[start:end]))
 
     return chunks
+
+
+def add_overlap(text: str, spans: List[Span], overlap: int,
+                max_size: int) -> List[Span]:
+    """Move each chunk start back so that it overlaps the previous chunk.
+
+    A start moves back by at most overlap characters, to the first line
+    start in that range, and never so far that the chunk would be longer
+    than max_size. Chunk ends are unchanged.
+
+    Args:
+        text: Full file content.
+        spans: Contiguous (start, end) spans from merge_pieces.
+        overlap: Maximum number of characters to move each start back;
+            0 or less leaves the spans unchanged.
+        max_size: Maximum chunk width in characters.
+
+    Returns:
+        The spans with their new starts, in the same order.
+    """
+    if overlap <= 0:
+        return spans
+    starts = line_starts(text)
+    result: List[Span] = []
+    for start, end in spans:
+        earliest = max(0, start - overlap, end - max_size)
+        position = bisect_left(starts, earliest)
+        new_start = start
+        if position < len(starts) and starts[position] < start:
+            new_start = starts[position]
+        result.append((new_start, end))
+    return result
