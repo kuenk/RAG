@@ -1,8 +1,7 @@
 """
 Entry point: python -m src
 """
-import fire
-from src.cli import RagCLI
+import sys
+from src.cli import main
 if __name__ == "__main__":
-
-    fire.Fire(RagCLI)
+    sys.exit(main())
